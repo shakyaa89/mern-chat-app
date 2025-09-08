@@ -47,9 +47,7 @@ export async function registerController(req, res) {
       });
 
       await newUser.save();
-      return res
-        .status(201)
-        .json({ message: "User Created Successfully!", user: newUser });
+      return res.status(201).json(newUser);
     } else {
       return res.status(500).json({ message: "Server Error" });
     }
@@ -88,9 +86,7 @@ export async function loginController(req, res) {
       secure: process.env.NODE_ENV !== "development",
     });
 
-    return res
-      .status(200)
-      .json({ message: "User logged in successfully!", user: user });
+    return res.status(200).json(user);
   } catch (err) {
     return res.status(500).json({ message: "Internal Server Error!" });
   }
@@ -125,8 +121,9 @@ export async function updateProfileController(req, res) {
       { new: true }
     );
 
-    res.status(200).json({ message: "Updated User!", user: updatedUser });
+    res.status(200).json(updatedUser);
   } catch (err) {
+    console.log(err);
     res.status(500).json({ message: "Internal Server Error!" });
   }
 }

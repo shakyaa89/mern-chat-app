@@ -1,14 +1,16 @@
 import cloudinary from "../libs/cloudinary.js";
+import { getReceiverSocketId } from "../libs/socket.js";
 import Message from "../models/message.model.js";
 import User from "../models/user.model.js";
+import { io } from "../libs/socket.js";
 
 export async function getUsersController(req, res) {
   try {
     const loggedInUser = req.user._id;
 
-    const filteredUsers = await User.find({ id: { $ne: loggedInUser } }).select(
-      "-password"
-    );
+    const filteredUsers = await User.find({
+      _id: { $ne: loggedInUser },
+    }).select("-password");
 
     res.status(200).json(filteredUsers);
   } catch (error) {
@@ -56,7 +58,13 @@ export async function sendMessage(req, res) {
 
     await newMessage.save();
 
-    res.status(201).json({ message: "Message Sent!", message: newMessage });
+    const receiverSocketId = getReceiverSocketId(receiverId);
+
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("newMessage", newMessage);
+    }
+
+    res.status(201).json(newMessage);
   } catch (error) {
     console.log("error in sendMessage");
     return res.status(500).json({ message: "Error" });
