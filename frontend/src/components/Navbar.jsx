@@ -1,9 +1,26 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import { LogOut, MessageSquare, Settings, User } from "lucide-react";
 
 const Navbar = () => {
   const { logout, authUser } = useAuthStore();
+
+  const navigate = useNavigate();
+
+  const redirectAuth = () => {
+    const currentURL = window.location.href;
+    if (currentURL.includes("/login")) {
+      navigate("/register");
+    } else {
+      navigate("/login");
+    }
+    console.log(isInLoginPage());
+  };
+
+  function isInLoginPage() {
+    const currentURL = window.location.href;
+    return currentURL.includes("/login");
+  }
 
   return (
     <header
@@ -35,6 +52,15 @@ const Navbar = () => {
               <Settings className="w-4 h-4" />
               <span className="hidden sm:inline">Settings</span>
             </Link>
+
+            {!authUser && (
+              <button onClick={redirectAuth} className={`btn btn-sm gap-2`}>
+                <User className="size-5" />
+                <span className="hidden sm:inline">
+                  {isInLoginPage() ? "Register" : "Login"}
+                </span>
+              </button>
+            )}
 
             {authUser && (
               <>
